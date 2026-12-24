@@ -30,6 +30,15 @@
         <span>Diagonal Chess</span>
       </a>
 
+      <div class="view-tabs" role="tablist" aria-label="Switch between Rulebook and Playable Diagonal Chess">
+        <button id="tab-view-rulebook" class="view-tab is-active" role="tab" aria-selected="true" aria-controls="view-rulebook" type="button">
+          Rulebook &amp; Guide
+        </button>
+        <button id="tab-view-play" class="view-tab" role="tab" aria-selected="false" aria-controls="view-play" type="button">
+          Play &amp; D-PGN
+        </button>
+      </div>
+
       <button
         id="nav-toggle"
         class="nav-toggle"
@@ -61,11 +70,12 @@
   </header>
 
   <main id="top">
+    <div id="view-rulebook" class="app-view" role="tabpanel" aria-labelledby="tab-view-rulebook">
     <!-- Hero Section -->
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <p class="hero-eyebrow">Illustrated Rulebook &amp; Geometry Monograph</p>
+          <p class="hero-eyebrow">Illustrated Rulebook &amp; Playable Monograph</p>
           <h1>Chess rotated 45° into a living diamond.</h1>
           <p class="hero-lead">
             Turn the classic 8×8 grid onto its corner apex and every intuition shifts.
@@ -74,15 +84,8 @@
             forward edges toward a seven-square promotion rim.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#pieces">Explore Piece Atlas</a>
-            <a
-              class="btn btn-secondary"
-              href="https://github.com/tawfeekkamel/diagonal-chess"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              View README on GitHub
-            </a>
+            <button id="hero-play-cta" class="btn btn-primary" type="button">Play Diagonal Chess</button>
+            <a class="btn btn-secondary" href="#pieces">Explore Piece Atlas</a>
           </div>
 
           <div class="hero-facts">
@@ -443,19 +446,19 @@
           </div>
 
           <div class="notation-card">
-            <h3>Pure Specification — No Engine Included</h3>
+            <h3>D-PGN v1.0 &amp; Playable Studio</h3>
             <p>
-              This repository is intentionally maintained as an open, zero-build rule
-              specification and visual showcase. Every interactive board on this page is
-              strictly an educational geometry explorer designed to demonstrate piece
-              axes, coordinate symmetry, and pawn rules without imposing an AI engine.
+              Test every Diagonal Chess rule live on the interactive diamond board, play
+              Pass &amp; Play or against the built-in tactical AI, record canonical
+              <strong>D-PGN v1.0</strong> games, load custom <strong>D-FEN</strong> positions,
+              and replay annotated sample studies.
             </p>
-            <pre class="notation-sample"><code>diagonal-chess/
-├── README.md          <span class="comment"># full English rulebook</span>
-├── index.html         <span class="comment"># interactive showcase</span>
-├── styles.css         <span class="comment"># monograph design system</span>
-├── script.js          <span class="comment"># geometry visualizers</span>
-└── assets/*.svg       <span class="comment"># 4 vector rule plates</span></code></pre>
+            <div style="margin-top:0.85rem;">
+              <button id="btn-open-play-inline" class="btn btn-primary" type="button">Open Play &amp; D-PGN Studio</button>
+            </div>
+            <pre class="notation-sample"><code>[Variant "Diagonal Chess"]
+[SetUp "1"]
+[FEN "4prbk/4pnbq/4ppnr/4pppp/PPPP4/RNPP4/BBNP4/KQRP4 w - - 0 1"]</code></pre>
           </div>
         </div>
       </div>
@@ -521,12 +524,207 @@
         </div>
       </div>
     </section>
+    </div>
+
+    <!-- Playable Diagonal Chess & D-PGN v1.0 Studio Tab -->
+    <div id="view-play" class="app-view" role="tabpanel" aria-labelledby="tab-view-play" hidden>
+      <section class="section play-section">
+        <div class="container">
+          <div class="section-header play-header">
+            <p class="section-kicker">Interactive Play &amp; Notation Studio</p>
+            <h2>Play Diagonal Chess &amp; D-PGN v1.0</h2>
+            <p class="section-intro">
+              Full legal rules enforcement with mirrored 4×4 citadels, straight-axis Bishops,
+              45° border-parallel Rooks, dual-edge pawn advances, 2-square sprints,
+              <em>en passant</em>, 7-square rim promotions, alpha-beta AI, and live
+              <strong>Diagonal PGN (D-PGN v1.0)</strong> import/export.
+            </p>
+          </div>
+
+          <div class="play-grid">
+            <!-- Left: Playable Board Card -->
+            <div class="play-board-card">
+              <div class="play-controls">
+                <select id="game-mode-select" class="mode-select" aria-label="Game mode">
+                  <option value="2p">Pass &amp; Play (2P)</option>
+                  <option value="ai-w">vs. AI (Play White)</option>
+                  <option value="ai-b">vs. AI (Play Black)</option>
+                </select>
+                <div class="play-btn-group">
+                  <button id="btn-new-game" class="chip-btn" type="button">New Game</button>
+                  <button id="btn-undo" class="chip-btn" type="button">Undo</button>
+                  <button id="btn-flip-board" class="chip-btn" type="button">Flip</button>
+                  <button id="btn-rotate-play" class="rotate-btn" type="button">0° Square</button>
+                </div>
+              </div>
+
+              <div id="game-status-banner" class="status-banner" role="status" aria-live="polite">
+                White to move
+              </div>
+
+              <div id="captured-top" class="captured-strip" aria-label="Top side captures"></div>
+
+              <div class="svg-frame play-svg-frame">
+                <svg
+                  id="play-board-svg"
+                  class="hero-board-svg"
+                  viewBox="0 0 650 650"
+                  role="img"
+                  aria-label="Playable 45-degree rotated Diagonal Chess board"
+                ></svg>
+
+                <!-- Promotion Modal -->
+                <div id="promo-modal" class="promo-modal" role="dialog" aria-modal="true" aria-labelledby="promo-title" hidden>
+                  <div class="promo-dialog">
+                    <h3 id="promo-title">Promote Pawn</h3>
+                    <p>Choose your promotion piece on the 7-square citadel rim:</p>
+                    <div id="promo-choices" class="promo-choices"></div>
+                    <button id="btn-promo-cancel" class="chip-btn" type="button" style="margin-top:0.75rem;">Cancel</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="captured-bottom" class="captured-strip" aria-label="Bottom side captures"></div>
+            </div>
+
+            <!-- Right: D-PGN Scoresheet & Codec Studio -->
+            <div class="studio-card">
+              <div class="studio-sample-bar">
+                <label for="sample-pgn-select" class="sr-only">Load sample D-PGN game</label>
+                <select id="sample-pgn-select" class="mode-select sample-select"></select>
+                <button id="btn-load-sample" class="btn btn-secondary btn-sm" type="button">Load Sample</button>
+              </div>
+
+              <div class="scoresheet-wrap">
+                <div class="scoresheet-head">
+                  <span>Move</span>
+                  <span>White (DSAN)</span>
+                  <span>Black (DSAN)</span>
+                </div>
+                <div id="pgn-moves-list" class="moves-list" aria-label="D-PGN move list"></div>
+              </div>
+
+              <div class="transport-bar" role="group" aria-label="Move replay controls">
+                <button id="btn-ply-first" class="chip-btn transport-btn" type="button" title="First position" aria-label="Jump to start">|◀</button>
+                <button id="btn-ply-prev" class="chip-btn transport-btn" type="button" title="Previous ply" aria-label="Previous move">◀</button>
+                <button id="btn-ply-next" class="chip-btn transport-btn" type="button" title="Next ply" aria-label="Next move">▶</button>
+                <button id="btn-ply-last" class="chip-btn transport-btn" type="button" title="Latest position" aria-label="Jump to latest move">▶|</button>
+              </div>
+
+              <div class="studio-field">
+                <label class="field-label" for="dfen-input">D-FEN (Diagonal Position)</label>
+                <div class="fen-row">
+                  <input id="dfen-input" class="mono-input" type="text" spellcheck="false" autocomplete="off" />
+                  <button id="btn-load-fen" class="chip-btn" type="button">Load</button>
+                  <button id="btn-copy-fen" class="chip-btn" type="button">Copy</button>
+                </div>
+              </div>
+
+              <div class="studio-field">
+                <label class="field-label" for="dpgn-textarea">Live D-PGN v1.0 Transcript</label>
+                <textarea id="dpgn-textarea" class="mono-textarea" rows="7" spellcheck="false" aria-label="D-PGN text input and export"></textarea>
+                <div class="pgn-actions">
+                  <button id="btn-import-pgn" class="btn btn-primary btn-sm" type="button">Import D-PGN</button>
+                  <button id="btn-copy-pgn" class="btn btn-secondary btn-sm" type="button">Copy D-PGN</button>
+                  <button id="btn-download-pgn" class="btn btn-secondary btn-sm" type="button">Download .pgn</button>
+                </div>
+              </div>
+
+              <div id="pgn-feedback" class="pgn-feedback" role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Formal D-PGN v1.0 Rules Specification -->
+      <section id="dpgn-rules" class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <p class="section-kicker">D-PGN v1.0 Specification</p>
+            <h2>The New PGN Rules for Diagonal Chess</h2>
+            <p class="section-intro">
+              Standard PGN assumes a 1-to-1 forward pawn push and castling rights.
+              <strong>Diagonal PGN (D-PGN v1.0)</strong> adapts portable chess notation to
+              45° diamond geometry with six unambiguous rules and a six-field
+              <strong>D-FEN</strong> position header.
+            </p>
+          </div>
+
+          <div class="dpgn-rules-grid">
+            <article class="monograph-card">
+              <div class="monograph-num">RULE 01 · PAWN PUSHES</div>
+              <h3>Mandatory Full-Origin (<code>&lt;orig&gt;-&lt;dest&gt;</code>)</h3>
+              <p>
+                Because two orthogonal files/ranks converge on the same square (2-to-1
+                topology), non-capturing pawn advances always specify both squares:
+                <code>d4-d5</code>, <code>d4-e4</code>, <code>d4-f4</code>, or
+                <code>a8-b8</code>.
+              </p>
+            </article>
+
+            <article class="monograph-card">
+              <div class="monograph-num">RULE 02 · PAWN CAPTURES</div>
+              <h3>Unique-Vector Capture (<code>&lt;file&gt;x&lt;dest&gt;</code>)</h3>
+              <p>
+                Corner-to-corner capture vectors are strictly 1-to-1
+                (<code>+1,+1</code> White; <code>−1,−1</code> Black), so
+                <code>dxe5</code> and <code>fxe5</code> uniquely identify the capturing
+                pawn in every possible position.
+              </p>
+            </article>
+
+            <article class="monograph-card">
+              <div class="monograph-num">RULE 03 · EN PASSANT</div>
+              <h3>Explicit <code>e.p.</code> Suffix</h3>
+              <p>
+                Any pawn capture intercepting a 2-square straight-edge sprint records
+                <code>e.p.</code> (e.g., <code>exd3 e.p.</code>). When two orthogonal
+                sprints could skip the same square, D-FEN disambiguates via
+                <code>&lt;epSq&gt;:&lt;pawnSq&gt;</code> (e.g., <code>d4:e4</code>).
+              </p>
+            </article>
+
+            <article class="monograph-card">
+              <div class="monograph-num">RULE 04 · PROMOTION</div>
+              <h3>7-Square Rim (<code>=Q / =R / =B / =N</code>)</h3>
+              <p>
+                Append the promoted piece when a pawn lands on White’s North rim
+                (<code>e8–h8–h5</code>) or Black’s South rim (<code>a4–a1–d1</code>):
+                <code>d8-e8=Q+</code>, <code>b3-a3=N</code>, or <code>dxe8=R#</code>.
+              </p>
+            </article>
+
+            <article class="monograph-card">
+              <div class="monograph-num">RULE 05 · PIECES</div>
+              <h3>Standard Piece SAN &amp; Disambiguation</h3>
+              <p>
+                <code>K</code>, <code>Q</code>, <code>R</code>, <code>B</code>, and
+                <code>N</code> follow classic SAN (<code>Ne3</code>, <code>Nbd4</code>,
+                <code>R1c3</code>, <code>Bxe5</code>), while the parser also accepts
+                explicit coordinate form (<code>Nc2-e3</code>, <code>Nb3xd4</code>).
+              </p>
+            </article>
+
+            <article class="monograph-card">
+              <div class="monograph-num">RULE 06 · HEADERS &amp; CASTLING</div>
+              <h3>No Castling &amp; Required Headers</h3>
+              <p>
+                <code>O-O</code> and <code>O-O-O</code> are forbidden and rejected on
+                import. Every D-PGN includes <code>[Variant "Diagonal Chess"]</code>,
+                <code>[SetUp "1"]</code>, and a <code>[FEN "..."]</code> tag with
+                castling field locked to <code>-</code>.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <strong>Diagonal Chess</strong> — Illustrated Rulebook &amp; Showcase by
+        <strong>Diagonal Chess</strong> — Illustrated Rulebook &amp; Playable Studio by
         <a href="https://github.com/tawfeekkamel" target="_blank" rel="noopener noreferrer">Tawfeek Kamel</a>.
         Released under the MIT License.
       </div>
@@ -540,5 +738,6 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>

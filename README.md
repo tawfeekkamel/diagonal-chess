@@ -2,7 +2,7 @@
 
 **Standard 8×8 chess rotated 45° into a diamond** — transforming corner-to-corner Bishops into straight cannons, turning edge-to-edge Rooks into 45° flank sweepers, tucking both Kings into pre-sheltered `4×4` spearhead citadels, and introducing dual-edge pawn movement with a seven-square promotion rim.
 
-This repository is an **open visual specification and interactive rulebook** (zero build steps, no playable game engine or AI). Open `index.html` in any browser to explore the live geometry visualizers, rotation toggle, piece trajectory atlas, and pawn lifecycle diagrams.
+This repository includes both an **illustrated rulebook** and a **playable Diagonal Chess & D-PGN v1.0 Studio** (zero build steps, zero dependencies). Open `index.html` or visit the live site to explore the geometry visualizers, play Pass & Play or against the built-in tactical AI, record/import/export **Diagonal PGN (D-PGN v1.0)** games, and inspect custom **D-FEN** positions.
 
 ![Diagonal Chess — Initial 4×4 Spearhead Citadel Setup](assets/initial-setup.svg)
 
@@ -14,9 +14,9 @@ This repository is an **open visual specification and interactive rulebook** (ze
 2. [Initial Setup — The 4×4 Spearhead Citadel](#2-initial-setup--the-4x4-spearhead-citadel)
 3. [Piece Movements & Visual Role Inversion](#3-piece-movements--visual-role-inversion)
 4. [Pawn Mechanics & The 7-Square Promotion Rim](#4-pawn-mechanics--the-7-square-promotion-rim)
-5. [Victory Conditions, Draws & Algebraic Notation](#5-victory-conditions-draws--algebraic-notation)
+5. [Victory Conditions, D-FEN & Diagonal PGN (D-PGN v1.0) Rules](#5-victory-conditions-d-fen--diagonal-pgn-d-pgn-v10-rules)
 6. [Classical vs. Diagonal Quick Reference](#6-classical-vs-diagonal-quick-reference)
-7. [Viewing the Visual Guide](#7-viewing-the-visual-guide)
+7. [Viewing & Playing the Web App](#7-viewing--playing-the-web-app)
 8. [License](#license)
 
 ---
@@ -102,18 +102,48 @@ Rather than requiring a pawn to reach the single tip square `h8` or `a1`, **prom
 
 ---
 
-## 5. Victory Conditions, Draws & Algebraic Notation
+## 5. Victory Conditions, D-FEN & Diagonal PGN (D-PGN v1.0) Rules
 
 - **Win:** **Checkmate** — the opponent's King is in check and has no legal move to escape, block, or capture the attacker. Tight corner apexes create distinctive smothered and cross-axis mating nets.
 - **Draw:** **Stalemate**, **50-move rule** (no pawn move or capture in 50 consecutive full moves), **threefold repetition**, or **insufficient material**.
-- **Notation:** Because a pawn can advance to two different squares from its origin, non-capturing pawn moves record both origin and destination. Captures, *en passant*, promotions, and checks follow standard algebraic conventions:
+
+### Diagonal FEN (`D-FEN`)
+
+`D-FEN` uses the standard six-field FEN layout over `a1–h8` with castling permanently set to `-`:
 
 ```text
-1. dxe5   fxe5     ; vanguard exchange and f6 support recapture
-1. d4-d5  e5-e4    ; NW / SE dual-edge pawn advances
-1. d4-f4  e5-c5    ; initial 2-square straight-edge sprints
-   exd3 e.p.       ; en passant interception on the skipped square
-   d8-e8=Q+        ; citadel-rim promotion with check
+4prbk/4pnbq/4ppnr/4pppp/PPPP4/RNPP4/BBNP4/KQRP4 w - - 0 1
+```
+
+When an *en passant* capture could originate from two different orthogonal sprint destinations skipping the same interior square (for example, `c4-e4` vs. `d3-d5` both passing `d4`), field 4 disambiguates using `<epSq>:<pawnSq>` (e.g., `d4:e4`).
+
+### The 6 Formal D-PGN v1.0 Rules
+
+| Rule | Syntax | Description |
+| :--- | :--- | :--- |
+| **1. Mandatory Full-Origin Pawn Pushes** | `<orig>-<dest>` (`d4-d5`, `d4-f4`) | Because two orthogonal lines converge on every square (2-to-1 topology), non-capturing pawn pushes always record both origin and destination. |
+| **2. Unique-Vector Pawn Captures** | `<origFile>x<dest>` (`dxe5`, `fxe5`) | Forward-corner capture vectors are strictly 1-to-1, so file disambiguation uniquely identifies the capturing pawn in every position. |
+| **3. Explicit En Passant Suffix** | `<origFile>x<epSq> e.p.` (`exd3 e.p.`) | Captures intercepting a 2-square straight-edge sprint append `e.p.` and remove the sprinted pawn on `<pawnSq>`. |
+| **4. 7-Square Rim Promotion** | `=Q`, `=R`, `=B`, `=N` (`d8-e8=Q+`) | Mandatory promotion when entering White's North rim (`e8–h8–h5`) or Black's South rim (`a4–a1–d1`). |
+| **5. Piece SAN & Disambiguation** | `Ne3`, `Nbd4`, `R1c3`, `Bxe5` | Standard algebraic notation for `K, Q, R, B, N`; the parser also tolerates explicit coordinate form (`Nc2-e3`, `Nb3xd4`). |
+| **6. Castling Ban & Required Headers** | `[Variant "Diagonal Chess"]` | `O-O`, `0-0`, `O-O-O`, and `0-0-0` are rejected on import. Exported games include `[Variant "Diagonal Chess"]`, `[SetUp "1"]`, and `[FEN "..."]`. |
+
+### Annotated Sample D-PGN
+
+```pgn
+[Event "West-Apex Funnel & En Passant Demo"]
+[Site "Diagonal Chess Monograph"]
+[Date "2026.12.24"]
+[Round "2"]
+[White "Flank Study"]
+[Black "Defender"]
+[Result "*"]
+[Variant "Diagonal Chess"]
+[SetUp "1"]
+[FEN "P6k/8/8/8/4p3/8/3P4/2K5 w - - 0 1"]
+
+{ A pawn stranded at the a8 apex still funnels straight into e8 promotion! }
+1. d2-d4 exd3 e.p. 2. a8-b8 d3-c3 3. b8-c8 c3-b3 4. c8-d8 b3-b2 5. d8-e8=Q+ *
 ```
 
 ---
@@ -130,11 +160,11 @@ Rather than requiring a pawn to reach the single tip square `h8` or `a1`, **prom
 | **Pawn Capture** | Forward-left / forward-right diagonal | Straight ahead corner-to-corner |
 | **Castling** | `O-O` and `O-O-O` | Disabled (pre-sheltered corner Kings) |
 | **Promotion Zone** | 8-square back rank | 7-square enemy citadel rim |
-| **Victory & Draws** | Checkmate / classical draws | Identical |
+| **PGN Format** | Standard PGN / FEN | **D-PGN v1.0 / D-FEN** (full-origin pushes, `e.p.`, no castling) |
 
 ---
 
-## 7. Viewing the Visual Guide
+## 7. Viewing & Playing the Web App
 
 This project uses plain HTML, CSS, vanilla JavaScript, and standalone SVG plates with **zero dependencies or build steps**.
 
@@ -146,21 +176,20 @@ cd diagonal-chess
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000` in your browser to explore:
-- The **interactive 45° ↔ 0° rotation toggle** and Chevron/Axis/Promotion overlays
-- The **Piece Trajectory Atlas** (click any square to inspect live movement rays)
-- The **Pawn Lifecycle Explorer** (4 interactive rule presets)
-- All four standalone vector plates under [`assets/`](assets/)
+Then open `http://localhost:8000` (or live at [tawfeekkamel.github.io/diagonal-chess](https://tawfeekkamel.github.io/diagonal-chess/)) and switch between the two top-level tabs:
+- **Rulebook & Guide:** Interactive `45° ↔ 0°` rotation toggle, Chevron/Axis/Promotion overlays, Piece Trajectory Atlas, Pawn Lifecycle Explorer, and all four standalone vector plates under [`assets/`](assets/).
+- **Play & D-PGN (`#play`):** Full legal Pass & Play and alpha-beta AI play, promotion dialog, captured pieces, move-pair replay scoresheet, 3 verified sample games, live **D-FEN** loader/copier, and **D-PGN v1.0** validator/importer/exporter.
 
 ### Repository Structure
 
 ```text
 diagonal-chess/
-├── README.md                  # Complete English rulebook
+├── README.md                  # Complete English rulebook & D-PGN v1.0 spec
 ├── LICENSE                    # MIT License
-├── index.html                 # Interactive visual showcase (no game engine)
-├── styles.css                 # Monograph editorial stylesheet
-├── script.js                  # Interactive geometry & rule visualizers
+├── index.html                 # Two-tab Rulebook & Play Studio
+├── styles.css                 # Monograph editorial design system
+├── script.js                  # Geometry visualizers & tab controller
+├── game.js                    # Legal engine, AI bot, D-FEN / D-PGN v1.0 codec
 └── assets/
     ├── initial-setup.svg      # Plate I — Starting 4×4 citadels
     ├── axis-inversion.svg     # Plate II — Bishop (+) vs Rook (×)

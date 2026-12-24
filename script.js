@@ -1017,6 +1017,90 @@
     });
   }
 
+  /* ---------------------------------------------------------------------
+   * TOP-LEVEL VIEW TABS (Rulebook & Guide | Play & D-PGN)
+   * ------------------------------------------------------------------- */
+  function switchAppTab(tabName, updateHash = true) {
+    const isPlay = tabName === "play";
+    const ruleView = document.getElementById("view-rulebook");
+    const playView = document.getElementById("view-play");
+    const ruleBtn = document.getElementById("tab-view-rulebook");
+    const playBtn = document.getElementById("tab-view-play");
+    if (!ruleView || !playView) return;
+
+    ruleView.hidden = isPlay;
+    playView.hidden = !isPlay;
+    if (ruleBtn) {
+      ruleBtn.classList.toggle("is-active", !isPlay);
+      ruleBtn.setAttribute("aria-selected", String(!isPlay));
+    }
+    if (playBtn) {
+      playBtn.classList.toggle("is-active", isPlay);
+      playBtn.setAttribute("aria-selected", String(isPlay));
+    }
+    if (updateHash) {
+      if (isPlay) {
+        if (window.location.hash !== "#play") history.replaceState(null, "", "#play");
+      } else if (window.location.hash === "#play") {
+        history.replaceState(null, "", "#top");
+      }
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function wireAppTabs() {
+    const ruleBtn = document.getElementById("tab-view-rulebook");
+    const playBtn = document.getElementById("tab-view-play");
+    const heroPlayCta = document.getElementById("hero-play-cta");
+    const openPlayInline = document.getElementById("btn-open-play-inline");
+    const brandHome = document.getElementById("brand-home");
+
+    if (ruleBtn) ruleBtn.addEventListener("click", () => switchAppTab("rulebook"));
+    if (playBtn) playBtn.addEventListener("click", () => switchAppTab("play"));
+    if (heroPlayCta) heroPlayCta.addEventListener("click", () => switchAppTab("play"));
+    if (openPlayInline) openPlayInline.addEventListener("click", () => switchAppTab("play"));
+    if (brandHome) {
+      brandHome.addEventListener("click", (e) => {
+        if (window.location.hash === "#play" || document.getElementById("view-rulebook")?.hidden) {
+          e.preventDefault();
+          switchAppTab("rulebook");
+        }
+      });
+    }
+
+    // Rulebook section links switch back to Rulebook view automatically
+    document.querySelectorAll('#nav-links a[href^="#"]').forEach((a) => {
+      const target = a.getAttribute("href");
+      if (target && target !== "#play") {
+        a.addEventListener("click", () => {
+          const ruleView = document.getElementById("view-rulebook");
+          if (ruleView && ruleView.hidden) {
+            switchAppTab("rulebook", false);
+          }
+        });
+      }
+    });
+
+    if (window.location.hash === "#play") {
+      switchAppTab("play", false);
+    }
+    window.addEventListener("hashchange", () => {
+      if (window.location.hash === "#play") switchAppTab("play", false);
+    });
+  }
+
+  // Expose shared rendering helpers for game.js
+  window.DiagonalChessUI = {
+    PALETTE,
+    FILES,
+    RANKS,
+    appendPieceSilhouette,
+    isDark,
+    sqName,
+    parseSq,
+    switchAppTab,
+  };
+
   document.addEventListener("DOMContentLoaded", () => {
     buildHeroBoard();
     wireHeroControls();
@@ -1025,5 +1109,6 @@
     renderLifecycle("vanguard");
     wireLifecycleControls();
     wireMobileNav();
+    wireAppTabs();
   });
 })();
