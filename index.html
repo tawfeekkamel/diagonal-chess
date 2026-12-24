@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagonal Chess — Complete Rules &amp; 45° Diamond Board Guide</title>
+  <meta
+    name="description"
+    content="An illustrated visual rulebook for Diagonal Chess: standard 8x8 chess rotated 45 degrees into a diamond, featuring mirrored 4x4 spearhead citadels, inverted Bishop and Rook axes, dual-edge pawn movement, and 7-square promotion rims."
+  />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpolygon points='14,1 27,14 14,27 1,14' fill='%23362519' stroke='%23a87932' stroke-width='1.5'/%3E%3Cpolygon points='14,5 23,14 14,23 5,14' fill='%23ebd9b9'/%3E%3Cpolygon points='14,5 18.5,9.5 14,14 9.5,9.5' fill='%238b5e3c'/%3E%3Cpolygon points='14,14 18.5,18.5 14,23 9.5,18.5' fill='%238b5e3c'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" id="brand-home">
+        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+          <polygon points="14,1 27,14 14,27 1,14" fill="#362519" stroke="#a87932" stroke-width="1.5" />
+          <polygon points="14,5 23,14 14,23 5,14" fill="#ebd9b9" />
+          <polygon points="14,5 18.5,9.5 14,14 9.5,9.5" fill="#8b5e3c" />
+          <polygon points="14,14 18.5,18.5 14,23 9.5,18.5" fill="#8b5e3c" />
+        </svg>
+        <span>Diagonal Chess</span>
+      </a>
+
+      <button
+        id="nav-toggle"
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-links"
+      >
+        Menu
+      </button>
+
+      <ul id="nav-links" class="nav-links">
+        <li><a href="#geometry">Geometry</a></li>
+        <li><a href="#pieces">Piece Atlas</a></li>
+        <li><a href="#pawns">Pawn Rules</a></li>
+        <li><a href="#comparison">Comparison</a></li>
+        <li><a href="#plates">Diagrams</a></li>
+        <li>
+          <a
+            class="nav-cta"
+            href="https://github.com/tawfeekkamel/diagonal-chess"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub Repo
+          </a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-eyebrow">Illustrated Rulebook &amp; Geometry Monograph</p>
+          <h1>Chess rotated 45° into a living diamond.</h1>
+          <p class="hero-lead">
+            Turn the classic 8×8 grid onto its corner apex and every intuition shifts.
+            Bishops become vertical cannons, Rooks sweep along 45° borders, Kings begin
+            pre-sheltered inside 4×4 spearhead citadels, and pawns advance along two
+            forward edges toward a seven-square promotion rim.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#pieces">Explore Piece Atlas</a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/tawfeekkamel/diagonal-chess"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View README on GitHub
+            </a>
+          </div>
+
+          <div class="hero-facts">
+            <div>
+              <div class="fact-value">64</div>
+              <div class="fact-label">Squares, 15 Chevrons</div>
+            </div>
+            <div>
+              <div class="fact-value">4×4</div>
+              <div class="fact-label">Corner Citadel Setup</div>
+            </div>
+            <div>
+              <div class="fact-value">7 sq</div>
+              <div class="fact-label">Zero Dead-End Rim</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-stage" aria-label="Interactive Diagonal Chess Board Visualizer">
+          <div class="stage-toolbar">
+            <div class="overlay-tabs" role="group" aria-label="Board overlay filters">
+              <button id="ov-setup" class="chip-btn is-active" data-overlay="setup" aria-pressed="true" type="button">Setup</button>
+              <button id="ov-chevrons" class="chip-btn" data-overlay="chevrons" aria-pressed="false" type="button">Chevrons</button>
+              <button id="ov-axes" class="chip-btn" data-overlay="axes" aria-pressed="false" type="button">Spine &amp; Equator</button>
+              <button id="ov-promo" class="chip-btn" data-overlay="promo" aria-pressed="false" type="button">Promotion</button>
+            </div>
+            <button id="toggle-rotation" class="rotate-btn" type="button" aria-pressed="true">
+              0° Square
+            </button>
+          </div>
+
+          <div class="svg-frame">
+            <svg
+              id="hero-board-svg"
+              class="hero-board-svg"
+              viewBox="0 0 650 650"
+              role="img"
+              aria-label="Interactive 45-degree rotated 8x8 chessboard visualizer showing initial setup and geometric overlays"
+            ></svg>
+          </div>
+
+          <div id="square-inspector" class="inspector-bar" aria-live="polite">
+            <div>
+              <span id="ins-coord" class="inspector-coord">d4</span>
+              <span class="inspector-meta"> — <span id="ins-meta">Dark square · Chevron 7 of 15 (7 sq wide)</span></span>
+            </div>
+            <span id="ins-role" class="inspector-role">White Vanguard Pawn — direct Move-1 corner tension vs enemy tip</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Board Geometry & Initial Setup -->
+    <section id="geometry" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">01 · Spatial Foundation</p>
+          <h2>The 4×4 Spearhead Citadel</h2>
+          <p class="section-intro">
+            Sixteen pieces per side fit cleanly inside opposite 4×4 corner sub-boards
+            (<code>a1–d4</code> for White and <code>e5–h8</code> for Black), leaving
+            exactly 32 open squares in the widest middle arena.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="monograph-card">
+            <div class="monograph-num">01 / CHEVRONS</div>
+            <h3>15 Single-Color Rows</h3>
+            <p>
+              Horizontal bands widen from 1 square at <code>a1</code> to 8 squares along
+              the <code>a8–h1</code> Equator, then taper back to <code>h8</code>. Every
+              square within a given Chevron shares the exact same color.
+            </p>
+          </article>
+          <article class="monograph-card">
+            <div class="monograph-num">02 / SHELTER</div>
+            <h3>Pre-Castled Kings</h3>
+            <p>
+              Both Kings sit in the deepest corner apexes (<code>a1</code> and
+              <code>h8</code>) behind concentric walls of Bishops, Rooks, Knights, and
+              pawns. Because they start protected, traditional castling is unnecessary.
+            </p>
+          </article>
+          <article class="monograph-card">
+            <div class="monograph-num">03 / BALANCE</div>
+            <h3>Opposite-Colored Bishops</h3>
+            <p>
+              Because each horizontal Chevron is monochromatic, placing Bishops on
+              <code>a2</code> (light) and <code>b2</code> (dark) guarantees both armies
+              control light and dark straight-axis corridors equally.
+            </p>
+          </article>
+        </div>
+
+        <div class="setup-tables">
+          <div class="coord-card">
+            <div class="coord-card-head">
+              <h3>White Army</h3>
+              <span>a1 – d4 · South Apex</span>
+            </div>
+            <table class="coord-list">
+              <thead>
+                <tr><th>Piece</th><th>Coordinates</th><th>Position Note</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>King (K)</td><td>a1</td><td>Bottom dark apex (pre-sheltered)</td></tr>
+                <tr><td>Queen (Q)</td><td>b1</td><td>Light square, opposes Black on b1–h7</td></tr>
+                <tr><td>Bishops (B)</td><td>a2, b2</td><td>Light-squared (a2) &amp; dark-squared (b2)</td></tr>
+                <tr><td>Rooks (R)</td><td>a3, c1</td><td>Symmetric along both outer borders</td></tr>
+                <tr><td>Knights (N)</td><td>b3, c2</td><td>Symmetric behind the pawn shield</td></tr>
+                <tr><td>Pawns (P)</td><td>a4–d4–d1, c3</td><td>7-pawn spearhead + c3 vanguard support</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="coord-card">
+            <div class="coord-card-head">
+              <h3>Black Army</h3>
+              <span>e5 – h8 · North Apex</span>
+            </div>
+            <table class="coord-list">
+              <thead>
+                <tr><th>Piece</th><th>Coordinates</th><th>Position Note</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>King (k)</td><td>h8</td><td>Top dark apex (mirror of a1)</td></tr>
+                <tr><td>Queen (q)</td><td>h7</td><td>Light square, vertical corridor vs b1</td></tr>
+                <tr><td>Bishops (b)</td><td>g8, g7</td><td>Light-squared (g8) &amp; dark-squared (g7)</td></tr>
+                <tr><td>Rooks (r)</td><td>f8, h6</td><td>Symmetric along upper outer borders</td></tr>
+                <tr><td>Knights (n)</td><td>f7, g6</td><td>Symmetric behind the pawn shield</td></tr>
+                <tr><td>Pawns (p)</td><td>e8–e5–h5, f6</td><td>7-pawn spearhead + f6 vanguard support</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Piece Trajectory Atlas -->
+    <section id="pieces" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">02 · Visual Role Inversion</p>
+          <h2>Interactive Piece Trajectory Atlas</h2>
+          <p class="section-intro">
+            Square-adjacency rules remain identical to classical chess — yet from the
+            player's vantage point, Bishops and Rooks swap visual personalities. Select
+            any piece below and click any square on the diamond to inspect its legal rays.
+          </p>
+        </div>
+
+        <div class="piece-tabs" role="tablist" aria-label="Choose chess piece to inspect">
+          <button id="tab-bishop" class="piece-tab is-active" role="tab" aria-selected="true" data-piece="B" type="button">Bishop (+)</button>
+          <button id="tab-rook" class="piece-tab" role="tab" aria-selected="false" data-piece="R" type="button">Rook (×)</button>
+          <button id="tab-queen" class="piece-tab" role="tab" aria-selected="false" data-piece="Q" type="button">Queen</button>
+          <button id="tab-knight" class="piece-tab" role="tab" aria-selected="false" data-piece="N" type="button">Knight</button>
+          <button id="tab-king" class="piece-tab" role="tab" aria-selected="false" data-piece="K" type="button">King</button>
+          <button id="tab-pawn" class="piece-tab" role="tab" aria-selected="false" data-piece="P" type="button">Pawn</button>
+        </div>
+
+        <div class="atlas-grid">
+          <div class="atlas-board-card">
+            <div class="svg-frame">
+              <svg
+                id="atlas-svg"
+                viewBox="0 0 520 520"
+                role="img"
+                aria-label="Interactive diamond board showing movement rays for the selected piece"
+              ></svg>
+            </div>
+            <p class="atlas-hint">Click any square on the diamond to reposition this demonstration piece.</p>
+          </div>
+
+          <div class="atlas-detail">
+            <span id="atlas-axis-tag" class="axis-tag">Visual Axis: Straight + (Vertical &amp; Horizontal)</span>
+            <h3 id="atlas-title">Bishop</h3>
+            <p id="atlas-desc">
+              Because Bishops glide corner-to-corner through square vertices, rotating the
+              board 45° snaps their paths completely upright.
+            </p>
+
+            <div id="pawn-side-row" class="side-toggle-row" style="display: none;">
+              <button id="pawn-side-toggle" class="btn btn-secondary" type="button">
+                Viewing: White Pawn (Moving North)
+              </button>
+            </div>
+
+            <div class="atlas-stats">
+              <div class="atlas-stat-row">
+                <span>Selected Square</span>
+                <span id="atlas-stat-sq">d4 (Dark)</span>
+              </div>
+              <div class="atlas-stat-row">
+                <span>Unblocked Reach</span>
+                <span id="atlas-stat-reach">13 moves</span>
+              </div>
+              <div class="atlas-stat-row">
+                <span>Movement Rule</span>
+                <span id="atlas-stat-mech">Corner-to-corner rays (4 directions)</span>
+              </div>
+              <div class="atlas-stat-row">
+                <span>Starting Squares</span>
+                <span id="atlas-stat-start">a2 (L) &amp; b2 (D) · g8 (L) &amp; g7 (D)</span>
+              </div>
+            </div>
+
+            <div class="legend-inline">
+              <span class="legend-dot"><span class="swatch" style="background:#d6a447;border:1px solid #a87932"></span>Piece Position</span>
+              <span class="legend-dot"><span class="swatch" style="background:#2b9470;border:1px solid #1f7a5c"></span>Legal Move / Ray</span>
+              <span class="legend-dot"><span class="swatch" style="background:#b03a2e"></span>Capture Target (Pawn)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pawn Lifecycle & Promotion -->
+    <section id="pawns" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">03 · The Heart of the Variant</p>
+          <h2>Pawn Lifecycle &amp; Promotion Rim</h2>
+          <p class="section-intro">
+            No piece transforms more dramatically on a diamond board than the pawn. Step
+            through the four core mechanics below to see how forward edges, captures,
+            en passant, and border funneling fit together cleanly.
+          </p>
+        </div>
+
+        <div class="lifecycle-grid">
+          <div class="preset-stack" role="group" aria-label="Pawn rule diagrams">
+            <button id="preset-vanguard" class="preset-btn is-active" data-preset="vanguard" aria-pressed="true" type="button">
+              <span class="preset-step">Mechanic 01</span>
+              <span class="preset-title">Dual-Edge Advance &amp; Vanguard Clash</span>
+              <span class="preset-desc">Two forward edge steps (NW / NE for White) plus straight-ahead corner capture locking d4 against e5 from move one.</span>
+            </button>
+
+            <button id="preset-sprint" class="preset-btn" data-preset="sprint" aria-pressed="false" type="button">
+              <span class="preset-step">Mechanic 02</span>
+              <span class="preset-title">Initial 2-Square Edge Sprint</span>
+              <span class="preset-desc">From any starting pawn square, advance two unobstructed squares along a single straight file or rank direction.</span>
+            </button>
+
+            <button id="preset-ep" class="preset-btn" data-preset="ep" aria-pressed="false" type="button">
+              <span class="preset-step">Mechanic 03</span>
+              <span class="preset-title">En Passant Geometry</span>
+              <span class="preset-desc">Sprinting past a corner-capture target allows immediate interception — e.g., White d2–d4 met by Black exd3 e.p.</span>
+            </button>
+
+            <button id="preset-promo" class="preset-btn" data-preset="promo" aria-pressed="false" type="button">
+              <span class="preset-step">Mechanic 04</span>
+              <span class="preset-title">Border Funnel &amp; 7-Square Rim</span>
+              <span class="preset-desc">Flank pawns glide along a8→e8 and h1→h5 into the enemy citadel rim (e8–h8–h5 or a4–a1–d1), leaving zero dead corners.</span>
+            </button>
+          </div>
+
+          <div class="lifecycle-canvas">
+            <div class="svg-frame">
+              <svg
+                id="lifecycle-svg"
+                viewBox="0 0 520 520"
+                role="img"
+                aria-label="Diagram illustrating the selected Diagonal Chess pawn mechanic"
+              ></svg>
+            </div>
+            <p id="lifecycle-caption" class="lifecycle-caption"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Classical Comparison & Notation -->
+    <section id="comparison" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">04 · Quick Reference</p>
+          <h2>Classical Chess vs. Diagonal Chess</h2>
+          <p class="section-intro">
+            Endgame victory and draw conditions stay faithful to classical tournament
+            rules — only board geometry, starting formations, pawn vectors, castling,
+            and promotion zones adapt to the diamond frame.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Rule Aspect</th>
+                <th>Classical Chess (0°)</th>
+                <th>Diagonal Chess (45° Diamond)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Board Orientation</th>
+                <td>8 horizontal ranks × 8 vertical files</td>
+                <td>15 single-color horizontal Chevrons (1–8–1)</td>
+              </tr>
+              <tr>
+                <th>Starting Formation</th>
+                <td>Opposite flat 2×8 back ranks</td>
+                <td>Mirrored 4×4 corner spearhead citadels</td>
+              </tr>
+              <tr>
+                <th>Bishop Visual Path</th>
+                <td>Diagonal × across squares</td>
+                <td>Straight + (vertical Spine &amp; horizontal rank)</td>
+              </tr>
+              <tr>
+                <th>Rook Visual Path</th>
+                <td>Straight + along files &amp; ranks</td>
+                <td>45° × sweeping parallel to diamond borders</td>
+              </tr>
+              <tr>
+                <th>Pawn Advance</th>
+                <td>1 square straight (+2 from rank 2/7)</td>
+                <td>1 square across either forward edge (+2 straight edge)</td>
+              </tr>
+              <tr>
+                <th>Pawn Capture</th>
+                <td>1 square diagonally forward-left/right</td>
+                <td>1 square straight ahead corner-to-corner</td>
+              </tr>
+              <tr>
+                <th>Castling</th>
+                <td>Kingside (O-O) &amp; Queenside (O-O-O)</td>
+                <td>Disabled — Kings start pre-sheltered in apexes</td>
+              </tr>
+              <tr>
+                <th>Promotion Zone</th>
+                <td>8-square opposite back rank (rank 8 / 1)</td>
+                <td>7-square citadel rim (e8–h8–h5 / a4–a1–d1)</td>
+              </tr>
+              <tr>
+                <th>Victory &amp; Draws</th>
+                <td>Checkmate, stalemate, 50-move, 3-fold</td>
+                <td>Identical — plus corner-apex mating nets</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="notation-grid">
+          <div class="notation-card">
+            <h3>Disambiguated Algebraic Notation</h3>
+            <p>
+              Because each pawn can advance to two different squares from its origin,
+              non-capturing pawn pushes specify both origin and destination. Captures,
+              checks, promotions, and en passant follow familiar algebraic syntax.
+            </p>
+            <pre class="notation-sample"><code>1. dxe5  fxe5    <span class="comment">; vanguard clash &amp; f6 recapture</span>
+1. d4-d5 e5-e4   <span class="comment">; NW / SE dual-edge pushes</span>
+1. d4-f4 e5-c5   <span class="comment">; initial 2-square edge sprints</span>
+   exd3 e.p.     <span class="comment">; en passant interception</span>
+   d8-e8=Q+      <span class="comment">; rim promotion with check</span></code></pre>
+          </div>
+
+          <div class="notation-card">
+            <h3>Pure Specification — No Engine Included</h3>
+            <p>
+              This repository is intentionally maintained as an open, zero-build rule
+              specification and visual showcase. Every interactive board on this page is
+              strictly an educational geometry explorer designed to demonstrate piece
+              axes, coordinate symmetry, and pawn rules without imposing an AI engine.
+            </p>
+            <pre class="notation-sample"><code>diagonal-chess/
+├── README.md          <span class="comment"># full English rulebook</span>
+├── index.html         <span class="comment"># interactive showcase</span>
+├── styles.css         <span class="comment"># monograph design system</span>
+├── script.js          <span class="comment"># geometry visualizers</span>
+└── assets/*.svg       <span class="comment"># 4 vector rule plates</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Static Vector Rulebook Plates -->
+    <section id="plates" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">05 · Reference Plates</p>
+          <h2>Standalone Vector Diagrams</h2>
+          <p class="section-intro">
+            Four resolution-independent SVG diagrams power both the GitHub README and
+            this guide. Every piece silhouette is drawn as pure vector paths so diagrams
+            render identically across browsers, PDFs, and mobile screens.
+          </p>
+        </div>
+
+        <div class="plates-grid">
+          <figure class="plate-card" style="margin:0;">
+            <img src="assets/initial-setup.svg" alt="Diagonal Chess initial 4x4 spearhead citadel setup on a 45-degree diamond board" />
+            <figcaption class="plate-body">
+              <div>
+                <h3 class="plate-title">Plate I — Initial Setup</h3>
+                <p class="plate-sub">Mirrored 4×4 citadels &amp; coordinate legend</p>
+              </div>
+              <a class="chip-btn" href="assets/initial-setup.svg" target="_blank" rel="noopener noreferrer">Open SVG</a>
+            </figcaption>
+          </figure>
+
+          <figure class="plate-card" style="margin:0;">
+            <img src="assets/axis-inversion.svg" alt="Side-by-side comparison showing Bishop straight + rays and Rook 45-degree x rays" />
+            <figcaption class="plate-body">
+              <div>
+                <h3 class="plate-title">Plate II — Axis Inversion</h3>
+                <p class="plate-sub">Bishop (+) vs. Rook (×) visual comparison</p>
+              </div>
+              <a class="chip-btn" href="assets/axis-inversion.svg" target="_blank" rel="noopener noreferrer">Open SVG</a>
+            </figcaption>
+          </figure>
+
+          <figure class="plate-card" style="margin:0;">
+            <img src="assets/pawn-mechanics.svg" alt="Diagram showing dual-edge pawn steps, initial 2-square sprint, forward capture, and en passant" />
+            <figcaption class="plate-body">
+              <div>
+                <h3 class="plate-title">Plate III — Pawn Mechanics</h3>
+                <p class="plate-sub">Dual-edge advance, capture &amp; en passant</p>
+              </div>
+              <a class="chip-btn" href="assets/pawn-mechanics.svg" target="_blank" rel="noopener noreferrer">Open SVG</a>
+            </figcaption>
+          </figure>
+
+          <figure class="plate-card" style="margin:0;">
+            <img src="assets/promotion-zones.svg" alt="Diamond board highlighting the 7-square North and South promotion rims and funnel lanes" />
+            <figcaption class="plate-body">
+              <div>
+                <h3 class="plate-title">Plate IV — Promotion Rims</h3>
+                <p class="plate-sub">7-square citadel rims &amp; flank funnels</p>
+              </div>
+              <a class="chip-btn" href="assets/promotion-zones.svg" target="_blank" rel="noopener noreferrer">Open SVG</a>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Diagonal Chess</strong> — Illustrated Rulebook &amp; Showcase by
+        <a href="https://github.com/tawfeekkamel" target="_blank" rel="noopener noreferrer">Tawfeek Kamel</a>.
+        Released under the MIT License.
+      </div>
+      <div class="footer-links">
+        <a href="#top">Back to Top</a>
+        <a href="https://github.com/tawfeekkamel/diagonal-chess" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/tawfeekkamel/diagonal-chess/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a>
+        <a href="https://github.com/tawfeekkamel/diagonal-chess/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
